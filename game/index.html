@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Emberfall Accord — a dueling card game</title>
+<link rel="stylesheet" href="src/style.css">
+</head>
+<body>
+<div id="stage">
+  <!-- ambient lanterns / runes -->
+  <div class="lantern l1"></div><div class="lantern l2"></div>
+  <div class="lantern l3"></div><div class="lantern l4"></div>
+  <div class="rune-ring"></div>
+
+  <main id="table">
+    <section id="arena">
+      <!-- opponent -->
+      <header class="hero-bar enemy" id="enemy-bar"></header>
+      <div id="enemy-hand" class="hand enemy-hand" aria-label="Opponent hand"></div>
+
+      <!-- battlefield -->
+      <div id="field">
+        <div class="lane-row" id="enemy-lanes"></div>
+        <div id="clash-line"><span class="clash-gem">✦</span><span id="phase-label">The Accord Table</span><span class="clash-gem">✦</span></div>
+        <div class="lane-row" id="player-lanes"></div>
+      </div>
+
+      <!-- player -->
+      <footer class="hero-bar player" id="player-bar"></footer>
+      <div id="player-hand" class="hand player-hand" aria-label="Your hand"></div>
+    </section>
+
+    <aside id="side">
+      <div id="accord-box">
+        <h2>⚖ The Accord</h2>
+        <p>First to <b>15 Accord</b> seals the pact — or reduce your rival to 0 life.</p>
+        <div class="accord-track"><span>You</span><div class="track"><i id="acc-you"></i></div><b id="acc-you-n">0</b></div>
+        <div class="accord-track"><span>Envoy</span><div class="track foe"><i id="acc-foe"></i></div><b id="acc-foe-n">0</b></div>
+        <p class="hint">Suit harmony: play a card matching a suit already on your side for <b>+1 Accord</b> and a stronger effect.</p>
+        <div id="clash-preview" aria-label="Clash forecast"></div>
+      </div>
+      <div id="log-box">
+        <h2>📜 Duel Chronicle</h2>
+        <ol id="log"></ol>
+      </div>
+      <div id="keys-box">
+        <span><kbd>1–7</kbd> select</span><span><kbd>Enter</kbd> play</span>
+        <span><kbd>E</kbd> end turn</span><span><kbd>H</kbd> help</span><span><kbd>M</kbd> mute</span>
+      </div>
+    </aside>
+  </main>
+
+  <div id="banner" class="hidden"><div id="banner-text"></div></div>
+  <div id="floaters"></div>
+  <div id="tooltip" class="hidden"></div>
+
+  <!-- title -->
+  <div id="title-screen" class="overlay">
+    <div class="title-card">
+      <div class="title-suits"><span class="s-ember">▲</span><span class="s-tide">●</span><span class="s-thorn">✿</span><span class="s-star">★</span></div>
+      <h1>Emberfall<br>Accord</h1>
+      <p class="tagline">A dueling card game against <b>The Ashen Envoy</b>.<br>
+      Command Ember, Tide, Thorn and Star across three lanes.<br>
+      Seal the Accord — or burn the pact to ash.</p>
+      <div class="diff-row" role="group" aria-label="Difficulty">
+        <button class="diff" data-diff="story">🌱 Story<small>a gentle Envoy · 20 life</small></button>
+        <button class="diff chosen" data-diff="standard">⚔ Standard<small>a worthy duel · 24 life</small></button>
+        <button class="diff" data-diff="ruthless">🔥 Ruthless<small>merciless · 27 life</small></button>
+      </div>
+      <button id="start-btn">Begin the Duel</button>
+      <button id="how-btn" class="ghost">How to Play</button>
+      <p class="foot">Keyboard + mouse · sound on for lantern chimes · no downloads, works offline</p>
+    </div>
+    <div class="title-fan" id="title-fan"></div>
+  </div>
+
+  <!-- help / pause -->
+  <div id="help-screen" class="overlay hidden">
+    <div class="panel">
+      <h2>How to Play</h2>
+      <ul>
+        <li><b>Goal:</b> reduce The Ashen Envoy to 0 life, or reach <b>15 Accord</b> first.</li>
+        <li><b>Energy:</b> you gain a growing pool each round (3 → 6). Cards cost energy, shown in the blue orb.</li>
+        <li><b>Lanes:</b> play creatures into your three lanes. When you end your turn, each of your creatures <b>clashes</b> with the creature opposite — or strikes the rival hero if that lane is empty. Defenders strike back.</li>
+        <li><b>Suits:</b> Ember ▲ burns, Tide ● flows, Thorn ✿ endures, Star ★ foresees. Playing a card whose suit already stands on your side grants <b>Harmony</b>: +1 Accord and +1 power.</li>
+        <li><b>Accord:</b> earn it from Harmony, Star foresight, and 1 point for every strike that lands on the rival hero.</li>
+        <li><b>Spells:</b> click a spell, then click its target (a creature or the Envoy's portrait). Healing, drawing and shielding resolve at once.</li>
+        <li><b>Clash forecast:</b> the sidebar totals your next clash before you commit — hero damage, Accord strikes, kills and losses, plus the Envoy's reply. It flashes <b>LETHAL</b> when ending your turn fells the Envoy, and warns when the Envoy holds lethal on you.</li>
+        <li><b>Harmony preview:</b> hand cards that would trigger Suit Harmony right now glow gold and carry a <b>✦ Harmony +1 ⚖</b> tag.</li>
+        <li><b>Fatigue:</b> an empty deck bites — each failed draw costs escalating life.</li>
+      </ul>
+      <p class="keys-line"><kbd>1–7</kbd> select card · <kbd>Enter</kbd> play · <kbd>E</kbd> end turn · <kbd>H</kbd> help · <kbd>M</kbd> mute · <kbd>Esc</kbd> close</p>
+      <div class="panel-btns">
+        <button id="help-close">Back to the Duel</button>
+        <button id="restart-btn" class="ghost">Restart Duel</button>
+        <button id="quit-btn" class="ghost">Title Screen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- end -->
+  <div id="end-screen" class="overlay hidden">
+    <div class="panel end-panel">
+      <div id="end-icon">🏆</div>
+      <h2 id="end-title">The Accord Is Sealed</h2>
+      <p id="end-sub"></p>
+      <div id="end-stats"></div>
+      <div class="panel-btns">
+        <button id="again-btn">Play Again</button>
+        <button id="end-title-btn" class="ghost">Title Screen</button>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="src/game.js"></script>
+</body>
+</html>
